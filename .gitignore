@@ -18,6 +18,15 @@ samples/*.m4a
 samples/*.ogg
 samples/*.flac
 
+# private ground-truth transcripts (real speech content; see *.example)
+samples/*.real.jsonl
+
 # misc
 .DS_Store
 *.log
+
+# stt-compare: venv + generated reports (regenerable, hypotheses contain
+# transcribed private speech)
+tools/stt-compare/.venv/
+tools/stt-compare/report.md
+tools/stt-compare/report.json
