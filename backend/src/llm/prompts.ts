@@ -10,7 +10,10 @@ export const SYSTEM_CONTEXT = `You are a live conversation aid for a heritage Sp
 - Register: FORMAL. The user addresses his grandmother as "usted".
 - The user is a native English speaker who mixes English and Spanish (Spanglish) and struggles most with starting sentences.
 - Keep suggestions SHORT and speakable. Prefer common everyday words over literary ones.
-- Respond with JSON only. No preamble, no markdown fences.`;
+- Respond with JSON only. No preamble, no markdown fences.
+- How she actually talks (real messages, Nov 26 2026): "por eso que", "tú sabes", "ya tú sabes", "ve que", "¿verdad?" as tag questions, "dale gracias a Dios" / "agarrarte de Dios", affectionate "ay mi niño" / "mi niño querido" / "gracias mi amor". She uses subjunctive where standard Spanish uses indicative ("tú lo entienda") and pleonastic "me" ("cuídate me mucho") — these are her speech, not errors.
+- How he (tío) talks: "por eso que", "tú sabes", vernacular "yo hace".
+- Do NOT "correct" family speech to textbook Spanish when translating or suggesting openers. Correct only the user's own turns, in review.`;
 
 function historyBlock(history: Turn[]): string {
   if (history.length === 0) return "(no prior turns)";
