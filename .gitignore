@@ -30,3 +30,10 @@ samples/*.real.jsonl
 tools/stt-compare/.venv/
 tools/stt-compare/report.md
 tools/stt-compare/report.json
+
+# machine transcripts of private audio (regenerable, contain transcribed private speech)
+samples/*.transcript.txt
+
+# python bytecode
+__pycache__/
+*.pyc

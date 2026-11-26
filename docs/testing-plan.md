@@ -43,7 +43,10 @@
 - **M0 (accent validation, user's call):** record real grandma samples
   (with consent) into `samples/` (audio extensions are gitignored), run
   candidate STT providers against them, write a short comparison note, then
-  choose the default provider per mode (task 6 — not started).
+  choose the default provider per mode (task 6 — local provider wired
+  2026-11-26, provisional WER 0.654 on estimated tío ground truth; Groq
+  comparison still needs `GROQ_API_KEY`, verified ground truth still needs
+  a human ear).
 
 ## Regression rules
 

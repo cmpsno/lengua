@@ -4,6 +4,7 @@ import * as path from "node:path";
 import "dotenv/config";
 import { RawData, WebSocket, WebSocketServer } from "ws";
 import { MockSttAdapter } from "./stt/mock";
+import { LocalSttAdapter } from "./stt/local";
 import { SttMode, SttProvider } from "./stt/types";
 import { openers, review, stuck, translate, Turn } from "./llm/functions";
 import { llmMode } from "./llm/config";
@@ -37,9 +38,14 @@ let turnCounter = 0;
 
 /* ---------------- STT factory (provider-agnostic) ---------------- */
 
+export function sttMode(): "local" | "mock" {
+  return process.env.LENGUA_STT === "local" ? "local" : "mock";
+}
+
 function createProvider(mode: SttMode): SttProvider {
-  // v1: mock adapter replaying a script file. Real providers plug in here
-  // after M0 (accent validation), behind the same SttProvider interface.
+  // LENGUA_STT=local wires the real faster-whisper daemon (Task 6). Default
+  // stays mock so the flow is demoable with no model and no mic.
+  if (sttMode() === "local") return new LocalSttAdapter();
   const script = mode === "grandma" ? SCRIPT_GRANDMA : SCRIPT_ME;
   return new MockSttAdapter(script);
 }
@@ -105,7 +111,7 @@ export function createApp(): http.Server {
     }
     if (req.method === "GET" && url.pathname === "/api/health") {
       res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ ok: true, llm: llmMode() }));
+      res.end(JSON.stringify({ ok: true, llm: llmMode(), stt: sttMode() }));
       return;
     }
 
@@ -238,8 +244,14 @@ function attachWebSocket(server: http.Server): void {
       st?.provider.stop();
       const provider = createProvider(mode);
       st = { ...newTurnState(), mode, provider };
-      send(ws, { type: "mode", mode, provider: "mock", script: (provider as MockSttAdapter).script });
+      send(ws, {
+        type: "mode",
+        mode,
+        provider: provider.kind,
+        ...(provider instanceof MockSttAdapter ? { script: provider.script } : {}),
+      });
 
+      provider.onError?.((e) => send(ws, { type: "error", where: "stt", message: e.message }));
       provider.onInterim((text) => send(ws, { type: "interim", turnId: st!.turnId, text }));
       provider.onFinal((text, meta) => {
         if (!st) return;

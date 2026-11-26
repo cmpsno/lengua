@@ -8,6 +8,9 @@
 export type SttMode = "grandma" | "me";
 
 export interface SttProvider {
+  /** Short name reported to the client ("mock" | "local" | ...). */
+  readonly kind: string;
+
   /** Begin a streaming session. languageHint e.g. "es-DO" or "es-DO,en-US". */
   start(opts: { mode: SttMode; languageHint: string }): void;
 
@@ -22,6 +25,9 @@ export interface SttProvider {
 
   /** Fired on end-of-speech (provider VAD or silence timeout). */
   onEndOfSpeech(cb: () => void): void;
+
+  /** Optional: fired when the provider fails (e.g. local daemon down). */
+  onError?(cb: (e: Error) => void): void;
 
   /** Stop the session and release resources. */
   stop(): void;

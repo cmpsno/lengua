@@ -167,9 +167,30 @@ class LocalWhisperProvider(Provider):
                                   compute_type="int8")
 
     def transcribe(self, wav_path: Path, language: str | None) -> str:
-        segments, _ = self.model.transcribe(str(wav_path),
-                                            language=language or "es")
+        segments, _ = self.model.transcribe(
+            _load_wav_array(wav_path), language=language or "es")
         return " ".join(s.text.strip() for s in segments).strip()
+
+
+def _load_wav_array(wav_path: Path):
+    """Decode a 16 kHz mono wav (ffmpeg output) with the stdlib wave module.
+
+    faster-whisper's own decode path goes through PyAV, whose `av.open`
+    dropped the `metadata_errors` kwarg in av 19 while older av has no
+    wheel for this box — so bypass it entirely. Input is already 16 kHz
+    mono s16le by the time it gets here (see to_wav()).
+    """
+    import wave
+
+    import numpy as np
+
+    with wave.open(str(wav_path), "rb") as wf:
+        if wf.getframerate() != 16000 or wf.getnchannels() != 1:
+            raise ValueError(
+                f"{wav_path}: expected 16 kHz mono wav, got "
+                f"{wf.getframerate()} Hz / {wf.getnchannels()} ch")
+        frames = wf.readframes(wf.getnframes())
+    return np.frombuffer(frames, dtype=np.int16).astype(np.float32) / 32768.0
 
 
 class GroqProvider(Provider):

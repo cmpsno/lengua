@@ -44,6 +44,7 @@ function parseScript(path: string): ScriptEvent[] {
 }
 
 export class MockSttAdapter implements SttProvider {
+  readonly kind = "mock";
   private events: ScriptEvent[];
   private timers: NodeJS.Timeout[] = [];
   private interimCbs: Array<(t: string) => void> = [];

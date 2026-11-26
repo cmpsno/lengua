@@ -73,8 +73,13 @@ lengua/
 
 - [x] Tasks 1–5 (spec §12): scaffold, mock STT, 4 LLM functions + CLI, web UI,
       mic capture + WebSocket audio path
-- [ ] Task 6 / M0: **choose a real STT provider** — needs recorded grandma
-      samples (accent validation). Mock adapter holds the interface until then.
+- [x] Task 6 / M0 (part 1): **local STT provider wired in** — `LENGUA_STT=local`
+      runs the real faster-whisper daemon (`backend/src/stt/local_daemon.py`)
+      behind the same interface as the mock. Provisional WER 0.65 on tío's
+      recordings (estimated ground truth, unverified).
+- [ ] Task 6 / M0 (part 2): provider comparison — Groq needs `GROQ_API_KEY`;
+      verified ground truth still needs a human ear on the unclear words.
+      Live LLM still needs a funded `ANTHROPIC_API_KEY` (mock mode until then).
 
 ## Privacy
 
