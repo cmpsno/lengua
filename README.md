@@ -77,9 +77,14 @@ lengua/
       runs the real faster-whisper daemon (`backend/src/stt/local_daemon.py`)
       behind the same interface as the mock. Provisional WER 0.65 on tío's
       recordings (estimated ground truth, unverified).
-- [ ] Task 6 / M0 (part 2): provider comparison — Groq needs `GROQ_API_KEY`;
-      verified ground truth still needs a human ear on the unclear words.
-      Live LLM still needs a funded `ANTHROPIC_API_KEY` (mock mode until then).
+- [x] Task 7: **Groq LLM provider** — `LENGUA_LLM_PROVIDER=groq` +
+      `GROQ_API_KEY` runs the same 4 LLM functions on Groq's free tier
+      (no card; gpt-oss-120b, 30 RPM / 1,000 req/day / 200k tokens/day,
+      verified 2026-11-26). Anthropic stays the default; a funded Anthropic
+      key is no longer required for live LLM. Same key also powers the Groq
+      STT provider in the M0 harness.
+- [ ] Task 6 / M0 (part 2): provider comparison — Groq STT vs local on
+      verified ground truth (still needs a human ear on the unclear words).
 
 ## Privacy
 

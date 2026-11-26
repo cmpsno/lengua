@@ -1,13 +1,13 @@
-import { callAnthropic, LlmError } from "./client";
+import { callLlm, LlmError } from "./client";
 import { parseJson } from "./json";
 import { buildOpeners, buildReview, buildStuck, buildTranslate } from "./prompts";
 import {
   LIVE_MAX_TOKENS,
-  LIVE_MODEL,
+  liveModel,
   LIVE_TIMEOUT_MS,
   llmMode,
   REVIEW_MAX_TOKENS,
-  REVIEW_MODEL,
+  reviewModel,
   REVIEW_TIMEOUT_MS,
 } from "./config";
 
@@ -131,8 +131,8 @@ export async function translate(
   opts?: { signal?: AbortSignal },
 ): Promise<{ english: string }> {
   if (llmMode() === "mock") return { english: `[mock translation of: ${spanishSoFar.slice(0, 60)}]` };
-  const raw = await callAnthropic(buildTranslate(spanishSoFar, isFinal, history), {
-    model: LIVE_MODEL,
+  const raw = await callLlm(buildTranslate(spanishSoFar, isFinal, history), {
+    model: liveModel(),
     maxTokens: LIVE_MAX_TOKENS,
     timeoutMs: LIVE_TIMEOUT_MS,
     signal: opts?.signal,
@@ -146,8 +146,8 @@ export async function openers(
   history: Turn[],
 ): Promise<{ openers: Opener[] }> {
   if (llmMode() === "mock") return { openers: MOCK_OPENERS };
-  const raw = await callAnthropic(buildOpeners(grandmaEs, grandmaEn, history), {
-    model: LIVE_MODEL,
+  const raw = await callLlm(buildOpeners(grandmaEs, grandmaEn, history), {
+    model: liveModel(),
     maxTokens: LIVE_MAX_TOKENS,
     timeoutMs: LIVE_TIMEOUT_MS,
   });
@@ -160,8 +160,8 @@ export async function stuck(
   history: Turn[],
 ): Promise<{ candidates: StuckCandidate[] }> {
   if (llmMode() === "mock") return { candidates: MOCK_CANDIDATES };
-  const raw = await callAnthropic(buildStuck(partial, grandmaLastEs, history), {
-    model: LIVE_MODEL,
+  const raw = await callLlm(buildStuck(partial, grandmaLastEs, history), {
+    model: liveModel(),
     maxTokens: LIVE_MAX_TOKENS,
     timeoutMs: LIVE_TIMEOUT_MS,
   });
@@ -179,7 +179,7 @@ export async function review(
         {
           original: userTurn.slice(0, 40),
           corrected: "[mock corrected version]",
-          explanation: "Mock mode: no real review. Set ANTHROPIC_API_KEY for real corrections.",
+          explanation: "Mock mode: no real review. Set ANTHROPIC_API_KEY or GROQ_API_KEY for real corrections.",
           severity: "minor",
           possible_transcription_error: false,
         },
@@ -188,8 +188,8 @@ export async function review(
       encouragement: "Mock mode — keep going!",
     };
   }
-  const raw = await callAnthropic(buildReview(userTurn, transcriptConfidence, history), {
-    model: REVIEW_MODEL,
+  const raw = await callLlm(buildReview(userTurn, transcriptConfidence, history), {
+    model: reviewModel(),
     maxTokens: REVIEW_MAX_TOKENS,
     timeoutMs: REVIEW_TIMEOUT_MS,
   });

@@ -7,7 +7,7 @@ import { MockSttAdapter } from "./stt/mock";
 import { LocalSttAdapter } from "./stt/local";
 import { SttMode, SttProvider } from "./stt/types";
 import { openers, review, stuck, translate, Turn } from "./llm/functions";
-import { llmMode } from "./llm/config";
+import { llmMode, llmProvider } from "./llm/config";
 import { Session } from "./session/session";
 
 /**
@@ -111,7 +111,7 @@ export function createApp(): http.Server {
     }
     if (req.method === "GET" && url.pathname === "/api/health") {
       res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ ok: true, llm: llmMode(), stt: sttMode() }));
+      res.end(JSON.stringify({ ok: true, llm: llmMode(), llmProvider: llmProvider(), stt: sttMode() }));
       return;
     }
 
@@ -336,10 +336,10 @@ if (require.main === module) {
   attachWebSocket(server);
   server.listen(PORT, () => {
     // eslint-disable-next-line no-console
-    console.log(`lengua backend on http://localhost:${PORT} (LLM mode: ${llmMode()})`);
+    console.log(`lengua backend on http://localhost:${PORT} (LLM: ${llmProvider()}/${llmMode()})`);
     if (llmMode() === "mock") {
       // eslint-disable-next-line no-console
-      console.log("mock LLM mode: set ANTHROPIC_API_KEY in backend/.env for live calls");
+      console.log("mock LLM mode: set ANTHROPIC_API_KEY or GROQ_API_KEY in backend/.env for live calls");
     }
   });
 }

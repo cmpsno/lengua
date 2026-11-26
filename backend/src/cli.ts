@@ -12,7 +12,8 @@
  *   --print-prompts  print the exact system+user prompts and exit (no API call)
  *   --history FILE   JSON file with Turn[] for context (optional)
  *
- * Requires ANTHROPIC_API_KEY in the backend env for live calls.
+ * Requires ANTHROPIC_API_KEY (or GROQ_API_KEY with LENGUA_LLM_PROVIDER=groq)
+ * in the backend env for live calls.
  */
 import * as fs from "node:fs";
 import "dotenv/config";
@@ -65,7 +66,7 @@ async function main(): Promise<void> {
   }
 
   if (llmMode() === "mock" && !flag("--mock")) {
-    console.error("note: ANTHROPIC_API_KEY not set — running in MOCK mode (canned responses).");
+    console.error("note: no LLM key for the active provider — running in MOCK mode (canned responses).");
   }
 
   switch (cmd) {

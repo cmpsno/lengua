@@ -141,6 +141,6 @@ describe("websocket audio roundtrip", () => {
         res.on("end", () => resolve(d));
       }).on("error", reject);
     });
-    expect(JSON.parse(body)).toEqual({ ok: true, llm: "mock", stt: "mock" });
+    expect(JSON.parse(body)).toEqual({ ok: true, llm: "mock", llmProvider: "anthropic", stt: "mock" });
   });
 });
