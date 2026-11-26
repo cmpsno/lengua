@@ -58,6 +58,7 @@ describe("callGroq", () => {
     const body = JSON.parse(init.body as string);
     expect(body.model).toBe("openai/gpt-oss-120b");
     expect(body.max_completion_tokens).toBe(300);
+    expect(body.reasoning_effort).toBe("low");
     expect(body.response_format).toEqual({ type: "json_object" });
     expect(body.messages).toEqual([
       { role: "system", content: PROMPT.system },

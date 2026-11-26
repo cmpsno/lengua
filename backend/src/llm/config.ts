@@ -27,6 +27,15 @@ export const GROQ_REVIEW_MODEL = process.env.LENGUA_GROQ_REVIEW_MODEL ?? "openai
 export const LIVE_MAX_TOKENS = 300; // live calls are short JSON
 export const REVIEW_MAX_TOKENS = 800;
 
+/**
+ * Groq caps need headroom above the Anthropic ones: gpt-oss spends tokens
+ * on a reasoning trace first, and that trace counts toward
+ * max_completion_tokens. With the Anthropic cap (300) the openers call
+ * returned empty output and Groq 400'd with json_validate_failed.
+ */
+export const GROQ_LIVE_MAX_TOKENS = Number(process.env.LENGUA_GROQ_LIVE_MAX_TOKENS ?? 1024);
+export const GROQ_REVIEW_MAX_TOKENS = Number(process.env.LENGUA_GROQ_REVIEW_MAX_TOKENS ?? 2048);
+
 export const LIVE_TIMEOUT_MS = 20_000;
 export const REVIEW_TIMEOUT_MS = 45_000;
 
@@ -55,6 +64,16 @@ export function liveModel(): string {
 /** Model for the (non-live) review call under the active provider. */
 export function reviewModel(): string {
   return llmProvider() === "groq" ? GROQ_REVIEW_MODEL : REVIEW_MODEL;
+}
+
+/** Token cap for live-turn calls under the active provider. */
+export function liveMaxTokens(): number {
+  return llmProvider() === "groq" ? GROQ_LIVE_MAX_TOKENS : LIVE_MAX_TOKENS;
+}
+
+/** Token cap for the (non-live) review call under the active provider. */
+export function reviewMaxTokens(): number {
+  return llmProvider() === "groq" ? GROQ_REVIEW_MAX_TOKENS : REVIEW_MAX_TOKENS;
 }
 
 /**

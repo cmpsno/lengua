@@ -2,11 +2,11 @@ import { callLlm, LlmError } from "./client";
 import { parseJson } from "./json";
 import { buildOpeners, buildReview, buildStuck, buildTranslate } from "./prompts";
 import {
-  LIVE_MAX_TOKENS,
+  liveMaxTokens,
   liveModel,
   LIVE_TIMEOUT_MS,
   llmMode,
-  REVIEW_MAX_TOKENS,
+  reviewMaxTokens,
   reviewModel,
   REVIEW_TIMEOUT_MS,
 } from "./config";
@@ -133,7 +133,7 @@ export async function translate(
   if (llmMode() === "mock") return { english: `[mock translation of: ${spanishSoFar.slice(0, 60)}]` };
   const raw = await callLlm(buildTranslate(spanishSoFar, isFinal, history), {
     model: liveModel(),
-    maxTokens: LIVE_MAX_TOKENS,
+    maxTokens: liveMaxTokens(),
     timeoutMs: LIVE_TIMEOUT_MS,
     signal: opts?.signal,
   });
@@ -148,7 +148,7 @@ export async function openers(
   if (llmMode() === "mock") return { openers: MOCK_OPENERS };
   const raw = await callLlm(buildOpeners(grandmaEs, grandmaEn, history), {
     model: liveModel(),
-    maxTokens: LIVE_MAX_TOKENS,
+    maxTokens: liveMaxTokens(),
     timeoutMs: LIVE_TIMEOUT_MS,
   });
   return validateOpeners(parseJson(raw));
@@ -162,7 +162,7 @@ export async function stuck(
   if (llmMode() === "mock") return { candidates: MOCK_CANDIDATES };
   const raw = await callLlm(buildStuck(partial, grandmaLastEs, history), {
     model: liveModel(),
-    maxTokens: LIVE_MAX_TOKENS,
+    maxTokens: liveMaxTokens(),
     timeoutMs: LIVE_TIMEOUT_MS,
   });
   return validateStuck(parseJson(raw));
@@ -190,7 +190,7 @@ export async function review(
   }
   const raw = await callLlm(buildReview(userTurn, transcriptConfidence, history), {
     model: reviewModel(),
-    maxTokens: REVIEW_MAX_TOKENS,
+    maxTokens: reviewMaxTokens(),
     timeoutMs: REVIEW_TIMEOUT_MS,
   });
   return validateReview(parseJson(raw));

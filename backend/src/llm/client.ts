@@ -111,6 +111,9 @@ export async function callGroq(prompt: BuiltPrompt, opts: LlmCallOpts): Promise<
       body: JSON.stringify({
         model: opts.model,
         max_completion_tokens: opts.maxTokens,
+        // gpt-oss reasons before answering; "low" keeps the trace short so
+        // the JSON itself fits inside max_completion_tokens.
+        reasoning_effort: "low",
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: prompt.system },

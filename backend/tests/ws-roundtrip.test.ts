@@ -42,9 +42,13 @@ beforeAll(async () => {
   process.env.LENGUA_SCRIPT_ME = m;
   process.env.LENGUA_TRANSLATE_DEBOUNCE_MS = "50";
   process.env.LENGUA_MOCK_LLM = "1";
-  delete process.env.ANTHROPIC_API_KEY;
 
   const srv = await import("../src/server");
+  // Delete AFTER the import: server.ts runs dotenv/config on import, which
+  // re-loads backend/.env and would restore any key deleted before it.
+  delete process.env.ANTHROPIC_API_KEY;
+  delete process.env.GROQ_API_KEY;
+  delete process.env.LENGUA_LLM_PROVIDER;
   attach = srv.attachWebSocket;
   createApp = srv.createApp;
   server = createApp();
