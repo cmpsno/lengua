@@ -8,6 +8,10 @@ when she finishes → big **Stuck** button mid-sentence → grammar corrections
 after his turn. See `docs/product-brief.md` and the full spec at
 `~/workspace/user/files/lengua-spec.md`.
 
+**Status: working prototype, not deployed.** Local faster-whisper STT and
+Groq LLM wired and verified live; dialect prompt pack in. Next step is real
+conversation data — recordings with family — before any deploy decision.
+
 ## Quickstart
 
 ```bash
